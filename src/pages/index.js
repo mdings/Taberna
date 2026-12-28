@@ -69,7 +69,7 @@ function Homepage({ home, announcement, today, draftMode = false, inspect, openE
         {!draftMode && <link rel="describedby" href="/llms.txt" />}
         {!draftMode && <link rel="alternate" type="text/markdown" href="/index.md" />}
       </Head>
-      <div className={mw.className} style={{ backgroundColor: "#ffffff" }}>
+      <div className={`${mw.className} homepage`}>
         <Announcement entry={announcement} draftMode={draftMode} inspect={inspect} openEntry={openEntry} />
         <Header site={siteDetails} inspect={inspect} anchors={anchors} />
         <HomepageSections home={home} sections={sections} font={ac} today={today} draftMode={draftMode} inspect={inspect} />

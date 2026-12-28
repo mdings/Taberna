@@ -27,7 +27,7 @@ export default function Header({ site, inspect, anchors }) {
   }
 
   return (
-    <header className="section__header" id="top">
+    <header className="section__header" id="top" tabIndex={-1}>
       <ContentfulPicture asset={headerImage} alt="" className="section-background" priority quality={62} {...inspect?.(site, "headerImage")} />
       <button
         className={`hamburger hamburger--spin${open ? " is-active" : ""}`}

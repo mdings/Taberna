@@ -40,7 +40,7 @@ export default function HomepageSections({ home, sections, font, today, draftMod
         );
       }
       case "photoGallery":
-        return <><Gallery gallery={entry} id={id} label={site?.fields?.galleryLabel || entry.fields.title} inspect={inspect} />{backToTop}</>;
+        return <Gallery gallery={entry} id={id} label={site?.fields?.galleryLabel || entry.fields.title} inspect={inspect} />;
       case "restaurantMenu":
         return <Menu menu={entry} id={id} font={font} inspect={inspect} />;
       case "specialsSection":
@@ -60,7 +60,6 @@ export default function HomepageSections({ home, sections, font, today, draftMod
               font={font}
               inspect={inspect}
             />
-            {featured && backToTop}
           </>
         );
       }
@@ -84,11 +83,11 @@ export default function HomepageSections({ home, sections, font, today, draftMod
                   ))}
                 </div>
               </div>
-              {backToTop}
             </>
           ) : renderSection(group[0])}
         </Fragment>
       ))}
+      {backToTop}
     </main>
   );
 }

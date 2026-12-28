@@ -6,9 +6,10 @@ export default function ContentfulPicture({ asset, alt, sizes = "100vw", classNa
   image.quality = quality;
 
   return (
-    <picture className={className} {...attributes}>
+    <picture className={className}>
       {image.resizable && <source type="image/webp" srcSet={imageSrcSet(image, "webp")} sizes={sizes} />}
       <img
+        {...attributes}
         src={imageUrl(image, 640)}
         srcSet={imageSrcSet(image)}
         sizes={image.resizable ? sizes : undefined}

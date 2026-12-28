@@ -28,7 +28,6 @@ function GalleryPicture({ photo, inspect, anchorPrefix }) {
       id={`${anchorPrefix}-${photo.id}`}
       className={crop && !desktop ? "gallery-local-crop" : undefined}
       style={crop && !desktop ? { "--gallery-desktop-ratio": crop.join(" / ") } : undefined}
-      {...(entry && inspect?.(entry, "image"))}
     >
       {desktop && (
         <source media={desktopMedia} type="image/webp" srcSet={srcSet(desktop, "webp")} sizes={gallerySizes} width={desktop.width} height={desktop.height} />
@@ -40,6 +39,7 @@ function GalleryPicture({ photo, inspect, anchorPrefix }) {
         <source type="image/webp" srcSet={srcSet(image, "webp")} sizes={gallerySizes} />
       )}
       <img
+        {...(entry && inspect?.(entry, "image"))}
         src={imageUrl(image, 640)}
         srcSet={image.resizable ? srcSet(image) : undefined}
         sizes={image.resizable ? gallerySizes : undefined}

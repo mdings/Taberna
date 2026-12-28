@@ -23,6 +23,10 @@
     font-weight: bold;
 }
 
+.homepage {
+    background-color: $surfaceColor;
+}
+
 .announcement {
     text-align: center;
     background-color: $errorColor;
@@ -166,6 +170,18 @@ em {
     ul, ol { padding-inline-start: 1.5em; text-align: start; }
     ul { list-style: disc; }
     ol { list-style: decimal; }
+}
+
+// Keep the new-tab cue consistent for editorial links and PDF downloads.
+a[target="_blank"]::after {
+    content: "";
+    display: inline-block;
+    width: 0.75em;
+    height: 0.75em;
+    margin-inline-start: 0.35em;
+    background-color: currentColor;
+    mask: url('/open-external-link-icon.svg') center / contain no-repeat;
+    vertical-align: baseline;
 }
 
 .editorial-text a,
@@ -475,13 +491,6 @@ em {
 
     .container {
         max-width: 1000px;
-
-        &:before {
-            display: block;
-            content: "";
-            height: 22px;
-            background: url('/hr-12.png') repeat-x center;
-        }
     }
 
     h2 {
@@ -512,7 +521,7 @@ em {
 .specials__offer,
 .agenda__event {
     min-width: 0;
-    padding-block: 24px;
+    padding-block: 20px;
     overflow-wrap: anywhere;
 
     &:first-child { padding-top: 0; }
@@ -528,7 +537,7 @@ em {
 
     .editorial-text > * + * { margin-top: 12px; }
 
-    & + & { margin-top: 4px; }
+    & + & { margin-top: 0; }
 }
 
 .specials__offer {
@@ -547,53 +556,25 @@ em {
     grid-template-columns: minmax(0, 1fr);
     column-gap: 24px;
 
-    &:before {
-        content: "";
-        grid-column: 1 / -1;
-        height: 22px;
-        margin-inline: $gutterWidth;
-        background: url('/hr-12.png') repeat-x center;
-    }
-
     & > section { min-width: 0; }
-
-    & > .section__specials > .container:before,
-    & > .section__agenda > .container:before {
-        display: none;
-    }
 
     .specials__offers { grid-template-columns: minmax(0, 1fr); }
 
     @media (min-width: $tablet) {
         grid-template-columns: repeat(2, minmax(0, 1fr));
 
-        & > section + section {
-            position: relative;
-
-            &:before {
-                content: "";
-                position: absolute;
-                top: 124px;
-                bottom: 60px;
-                left: -13px;
-                width: 1px;
-                background-color: $tertiaryColor;
-                pointer-events: none;
-            }
-        }
     }
 
     @media (min-width: $desktop) {
         column-gap: 48px;
 
-        & > section + section:before { left: -25px; }
     }
 }
 
 .section__agenda {
     .agenda__introduction:has(.editorial-text) {
         margin-bottom: 20px;
-        color: $mutedTextColor;
+        color: $textColor;
     }
 
     .agenda__event {
@@ -706,7 +687,7 @@ em {
 }
 
 .section__pics {
-    background-color: #fff;
+    background-color: $surfaceColor;
     max-width: 1300px;
     margin: 0 auto;
 
@@ -724,14 +705,15 @@ em {
 
         width: 100%;
         display: block;
-
-        @media (min-width: $tablet) {
-            padding: 5px;
-        }
     }
 
     picture {
         break-inside: avoid;
+
+        @media (min-width: $tablet) {
+            // Keep the same gutter outside the inspected image's bounds.
+            padding: 10px;
+        }
     }
 
     img {
@@ -823,7 +805,7 @@ em {
     padding-bottom: 30px;
     text-align: center;
     color: $textColor;
-    background-color: #fff;
+    background-color: $surfaceColor;
 
     .menu__text {
         white-space: pre-line;

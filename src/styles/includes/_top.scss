@@ -3,7 +3,29 @@
 .totop {
 
   width: 100%;
-  padding: 40px 0;
-  background: $secondaryColor;
-  text-align: center;
+   padding: 28px 15px;
+   background: $surfaceColor;
+   text-align: center;
+
+   &__link {
+     display: inline-flex;
+     align-items: center;
+     gap: 6px;
+     min-height: 44px;
+     padding: 8px;
+     color: $mutedTextColor;
+     font-size: 14px;
+     text-decoration: none;
+     text-underline-offset: 4px;
+
+     &:visited { color: $mutedTextColor; }
+     &:hover {
+       color: $textColor;
+       text-decoration: underline;
+     }
+     &:focus-visible {
+       outline: 2px solid $linkColor;
+       outline-offset: 3px;
+     }
+   }
 }

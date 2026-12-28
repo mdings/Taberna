@@ -4,16 +4,17 @@ function Top({ site, inspect }) {
   return (
     <div className="totop">
       <a
-        className="button"
+        className="totop__link"
         data-totop
         href="#top"
         {...inspect?.(site, "backToTopLabel")}
         onClick={(event) => {
           event.preventDefault();
-          window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+          window.scrollTo({ top: 0, left: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+          document.getElementById("top")?.focus({ preventScroll: true });
         }}
       >
-        {label}
+        <span aria-hidden="true">↑ </span>{label}
       </a>
     </div>
   );
