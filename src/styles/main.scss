@@ -826,6 +826,17 @@ a[target="_blank"]::after {
         white-space: pre-line;
     }
 
+    .menu__editable-heading {
+        display: inline-block;
+        max-width: 100%;
+    }
+
+    .menu__editable-copy {
+        width: fit-content;
+        max-width: 100%;
+        margin-inline: auto;
+    }
+
     .menu__note {
         margin-block: 12px 28px;
     }

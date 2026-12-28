@@ -66,11 +66,11 @@ function MenuSection({ section, font, inspect, itemAnchorSections, anchorPrefix 
     : undefined;
   return (
     <article className="menu" id={`${anchorPrefix}-${section.sys.id}`}>
-      <h3 className={`menu__name ${font.className}`} {...inspect(section, "title")}>{title}</h3>
+      <h3 className={`menu__name ${font.className}`}><span className="menu__editable-heading" {...inspect(section, "title")}>{title}</span></h3>
       {intro && (
-        <section className="menu__intro" {...inspect(section, "intro")}>
+        <section className="menu__intro">
           <div className="container container--small">
-            {documentToReactComponents(intro, richTextOptions)}
+            <div className="menu__editable-copy" {...inspect(section, "intro")}>{documentToReactComponents(intro, richTextOptions)}</div>
           </div>
         </section>
       )}
@@ -89,9 +89,9 @@ function MenuSection({ section, font, inspect, itemAnchorSections, anchorPrefix 
         })}
       </section>
       {outro && (
-        <section className="menu__outro" {...inspect(section, "outro")}>
+        <section className="menu__outro">
           <div className="container container--small">
-            {documentToReactComponents(outro, richTextOptions)}
+            <div className="menu__editable-copy" {...inspect(section, "outro")}>{documentToReactComponents(outro, richTextOptions)}</div>
           </div>
         </section>
       )}
@@ -114,10 +114,10 @@ export default function Menu({ menu, id = "menu", font, inspect = noInspector })
   return (
     <section className="section__menu" id={id}>
       <div className="container container--small">
-        <h2 className={font.className} {...inspect(menu, "title")}>{title}</h2>
+        <h2 className={font.className}><span className="menu__editable-heading" {...inspect(menu, "title")}>{title}</span></h2>
         {introduction && (
-          <div className="menu__introduction" {...inspect(menu, "introduction")}>
-            {documentToReactComponents(introduction, richTextOptions)}
+          <div className="menu__introduction">
+            <div className="menu__editable-copy" {...inspect(menu, "introduction")}>{documentToReactComponents(introduction, richTextOptions)}</div>
           </div>
         )}
       </div>
