@@ -1,5 +1,3 @@
-import { agendaEvents } from "./agenda";
-
 export function sectionType(entry) {
   return entry?.sys?.contentType?.sys?.id;
 }
@@ -35,7 +33,7 @@ export function homepageSectionAnchors(home) {
   return homepageSections(home).map((entry) => describe(entry));
 }
 
-export function homepageNavigation(home, sections, today, draftMode = false) {
+export function homepageNavigation(home, sections) {
   const targets = new Map();
   const supported = new Set(["textSection", "specialsSection", "photoGallery", "restaurantMenu", "agendaSection"]);
   function collect(section) {
@@ -44,7 +42,7 @@ export function homepageNavigation(home, sections, today, draftMode = false) {
       if (visible) targets.set(section.entry.sys.id, section);
       return visible;
     }
-    if (!supported.has(section.type) || (section.type === "agendaSection" && !draftMode && !agendaEvents(section.entry, today).length)) return false;
+    if (!supported.has(section.type)) return false;
     targets.set(section.entry.sys.id, section);
     return true;
   }

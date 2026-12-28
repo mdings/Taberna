@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef } from "react";
-import { contentfulImage, imageSrcSet, imageUrl } from "@/lib/contentful-assets";
+import { useEffect, useRef } from "react";
+import { avifSrcSet, contentfulImage, imageSrcSet, imageUrl } from "@/lib/contentful-assets";
 
 const desktopMedia = "(min-width: 768px)";
 // Three columns, each with 20px of combined picture and image padding.
@@ -23,23 +23,32 @@ function GalleryPicture({ photo, inspect, anchorPrefix }) {
   const { entry, image, desktopCrop, alt } = photo;
   const crop = desktopCrops.get(desktopCrop);
   const desktop = desktopVariant(image, crop);
+  const avifImage = avifSrcSet(image, 1600);
+  const avifDesktop = desktop && avifImage && avifSrcSet(desktop, 1600);
   return (
     <picture
       id={`${anchorPrefix}-${photo.id}`}
       className={crop && !desktop ? "gallery-local-crop" : undefined}
       style={crop && !desktop ? { "--gallery-desktop-ratio": crop.join(" / ") } : undefined}
     >
+      {avifDesktop && (
+        <source media={desktopMedia} type="image/avif" srcSet={avifDesktop} sizes={gallerySizes} width={desktop.width} height={desktop.height} />
+      )}
       {desktop && (
         <source media={desktopMedia} type="image/webp" srcSet={srcSet(desktop, "webp")} sizes={gallerySizes} width={desktop.width} height={desktop.height} />
       )}
       {desktop && (
         <source media={desktopMedia} srcSet={srcSet(desktop)} sizes={gallerySizes} width={desktop.width} height={desktop.height} />
       )}
+      {avifImage && (
+        <source type="image/avif" srcSet={avifImage} sizes={gallerySizes} />
+      )}
       {image.resizable && (
         <source type="image/webp" srcSet={srcSet(image, "webp")} sizes={gallerySizes} />
       )}
       <img
         {...(entry && inspect?.(entry, "image"))}
+        crossOrigin="anonymous"
         src={imageUrl(image, 640)}
         srcSet={image.resizable ? srcSet(image) : undefined}
         sizes={image.resizable ? gallerySizes : undefined}
@@ -56,7 +65,7 @@ function GalleryPicture({ photo, inspect, anchorPrefix }) {
 function GalleryLayout({ photos, id, label, inspectorProps, inspect }) {
   const galleryRef = useRef(null);
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     const gallery = galleryRef.current;
     if (gallery.children.length < 2) return;
 
@@ -64,17 +73,22 @@ function GalleryLayout({ photos, id, label, inspectorProps, inspect }) {
     let carousel;
     let observer;
     let nearViewport = false;
+    let loading = false;
+    let disposed = false;
 
     function stop() {
       carousel?.destroy();
       carousel = undefined;
     }
 
-    function update() {
+    async function update() {
       if (!mobile.matches) {
         stop();
-      } else if (nearViewport && !carousel) {
-        const Flickity = require("flickity");
+      } else if (nearViewport && !carousel && !loading) {
+        loading = true;
+        const Flickity = await import("flickity").then(({ default: Carousel }) => Carousel, () => null);
+        loading = false;
+        if (!Flickity || disposed || !mobile.matches) return;
         const initialIndex = Array.from(gallery.children).findIndex((photo) => `#${photo.id}` === window.location.hash);
         carousel = new Flickity(gallery, {
           adaptiveHeight: true,
@@ -104,6 +118,7 @@ function GalleryLayout({ photos, id, label, inspectorProps, inspect }) {
       update();
     }
     return () => {
+      disposed = true;
       observer?.disconnect();
       mobile.removeEventListener("change", update);
       gallery.removeEventListener("load", resize, true);
@@ -127,7 +142,7 @@ export default function Gallery({ gallery, id = "pictures", label, inspect }) {
       return [{
         id: entry.sys.id,
         entry,
-        image: { ...image, quality: 68 },
+         image: { ...image, quality: 50 },
         desktopCrop: entry.fields.desktopCrop,
         alt: entry.fields.alt,
       }];

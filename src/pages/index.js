@@ -12,6 +12,7 @@ import { getAnnouncement, getHomeContent } from "@/lib/contentful";
 import { contentfulDraftMode } from "@/lib/contentful-draft-mode";
 import { homepageNavigation, homepageSectionAnchors } from "@/lib/home-sections";
 import { agendaDay } from "@/lib/agenda";
+import { contentfulImage } from "@/lib/contentful-assets";
 import { homepageMetadata, restaurantGraph } from "@/lib/seo";
 
 const ContentfulPreview = dynamic(() => import("@/components/contentful-preview"));
@@ -24,6 +25,7 @@ const mw = Merriweather({
 const ac = Amatic_SC({
   weight: ["400"],
   subsets: ["latin"],
+  preload: false,
 });
 
 export async function getStaticProps({ draftMode = false }) {
@@ -38,8 +40,10 @@ export async function getStaticProps({ draftMode = false }) {
 function Homepage({ home, announcement, today, draftMode = false, inspect, openEntry }) {
   const { siteDetails } = home.fields;
   const metadata = homepageMetadata(home);
+  const headerImage = contentfulImage(siteDetails?.fields?.headerImage);
+  const imageOrigin = headerImage && new URL(headerImage.url).origin;
   const sections = homepageSectionAnchors(home);
-  const navigation = homepageNavigation(home, sections, today, draftMode);
+  const navigation = homepageNavigation(home, sections);
 
   return (
     <>
@@ -48,7 +52,7 @@ function Homepage({ home, announcement, today, draftMode = false, inspect, openE
         <meta charSet="utf-8" />
         {siteDetails?.fields?.title && <meta name="author" content={siteDetails.fields.title} />}
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        {metadata.image && <link rel="preconnect" href="https://images.ctfassets.net" />}
+        {imageOrigin && <link rel="preconnect" href={imageOrigin} crossOrigin="anonymous" />}
         <link
           rel="apple-touch-icon"
           sizes="180x180"
