@@ -72,7 +72,9 @@ if (process.argv[2]) {
       assert.ok(html.includes('rel="describedby"'));
       console.log(`Homepage page data: ${Buffer.byteLength(data)} bytes`);
     }
-    if (path === "/munttheater-diner") assert.ok(/<img[^>]*loading="eager"[^>]*fetchPriority="high"/.test(html));
+    if (path === "/munttheater-diner") {
+      assert.ok(/<img\b(?=[^>]*\bloading="eager")(?=[^>]*\bfetchpriority="high")[^>]*>/i.test(html));
+    }
   }
   for (const [path, type] of [["/robots.txt", "text/plain"], ["/sitemap.xml", "application/xml"], ["/llms.txt", "text/plain"], ["/index.md", "text/markdown"], ["/typisch-taberna.md", "text/markdown"], ["/munttheater-diner.md", "text/markdown"]]) {
     const response = await fetch(new URL(path, root));

@@ -52,3 +52,8 @@ export function imageSrcSet(image, format, maxWidth = 1920) {
     .map((width) => `${imageUrl(image, width, format)} ${width}w`)
     .join(", ");
 }
+
+export function avifSrcSet(image, maxWidth) {
+  // Contentful only converts source images up to 9 megapixels to AVIF.
+  if (image.width * image.height <= 9_000_000) return imageSrcSet(image, "avif", maxWidth);
+}
