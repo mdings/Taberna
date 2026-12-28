@@ -16,6 +16,7 @@
   "dependencies": {
     "@contentful/live-preview": "^4.10.28",
     "@contentful/rich-text-react-renderer": "^16.2.2",
+    "@vercel/analytics": "^2.0.1",
     "contentful": "^11.12.10",
     "critters": "npm:beasties@^0.5.7",
     "flickity": "^3.0.0",
