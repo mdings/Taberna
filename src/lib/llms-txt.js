@@ -7,25 +7,15 @@ import { canonicalOrigin, detailRoutes } from "@/lib/site-urls";
 
 const REVALIDATE_SECONDS = 60;
 const DETAIL_ROUTES = detailRoutes.map((slug) => ({ slug, path: `/${slug}` }));
-const RESERVATION_URL = "https://gotable.app/restaurants/130189/reservations/new";
+const RESERVATION_URL = "https://gotable.app/restaurants/130189/reservations/new?locale=nl";
 
 export async function getPublishedHome() {
-  try {
-    return await getHomeContent({ draftMode: false });
-  } catch (error) {
-    console.warn(`[llms] ${error.message}`);
-    return null;
-  }
+  return getHomeContent({ draftMode: false });
 }
 
 export async function getPublishedDetailPage(slug) {
-  try {
-    const entry = await getDetailContent(slug, { draftMode: false });
-    return entry?.fields ? entry : null;
-  } catch (error) {
-    console.warn(`[llms] ${error.message}`);
-    return null;
-  }
+  const entry = await getDetailContent(slug, { draftMode: false });
+  return entry?.fields ? entry : null;
 }
 
 export async function getPublishedDetailPages() {
@@ -44,6 +34,14 @@ export function setLlmsHeaders(res, contentType = "text/plain") {
     "Cache-Control",
     `public, max-age=0, s-maxage=${REVALIDATE_SECONDS}, stale-while-revalidate=3600`
   );
+}
+
+export function sendLlmsUnavailable(res) {
+  // Never cache an incomplete export or expose upstream request details.
+  res.setHeader("Content-Type", "text/plain; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Retry-After", "60");
+  return res.status(503).send("Published content is temporarily unavailable. Please try again later.");
 }
 
 export function getSiteBaseUrl() {
@@ -135,6 +133,20 @@ export function richTextToMarkdown(document) {
 
   const blocks = [];
   for (const node of document.content) {
+    if (node.nodeType === "hr") {
+      blocks.push("---");
+      continue;
+    }
+    if (["ordered-list", "unordered-list"].includes(node.nodeType)) {
+      const items = (node.content ?? []).map((item, index) => {
+        const marker = node.nodeType === "ordered-list" ? `${index + 1}. ` : "- ";
+        const content = richTextToMarkdown(item);
+        if (!content) return "";
+        return marker + content.replace(/\n/g, `\n${" ".repeat(marker.length)}`);
+      }).filter(Boolean);
+      blocks.push(items.join("\n"));
+      continue;
+    }
     if (node.nodeType === "embedded-asset-block") {
       const asset = node.data?.target;
       const url = asset?.fields?.file?.contentType?.startsWith("image/") && contentfulAssetUrl(asset);
@@ -153,23 +165,8 @@ export function richTextToMarkdown(document) {
       case "heading-6":
         blocks.push(`### ${text}`);
         break;
-      case "ordered-list":
-        (node.content ?? []).forEach((item, index) => {
-          const value = blockText(item);
-          if (value) blocks.push(`${index + 1}. ${value}`);
-        });
-        break;
-      case "unordered-list":
-        (node.content ?? []).forEach((item) => {
-          const value = blockText(item);
-          if (value) blocks.push(`- ${value}`);
-        });
-        break;
       case "blockquote":
         blocks.push(`> ${text}`);
-        break;
-      case "hr":
-        blocks.push("---");
         break;
       default:
         blocks.push(text);
@@ -249,7 +246,6 @@ export function getMenuOverview(home) {
     title: oneLine(menu.title),
     sections,
     itemCount: sections.reduce((total, section) => total + section.itemCount, 0),
-    updatedAt: home?.sys?.updatedAt ?? null,
   };
 }
 
@@ -274,7 +270,8 @@ function menuMarkdown(menu) {
       if (!label) continue;
 
       if (isNote) {
-        lines.push(`*${label}*`);
+        lines.push(`*${label}${price ? ` — ${oneLine(price)}` : ""}*`);
+        if (description) lines.push(oneLine(description));
       } else {
         const priceLabel = price ? ` — ${oneLine(price)}` : "";
         const { inline, variants } = formatDescription(description);
@@ -353,7 +350,7 @@ export function buildLlmsTxt({ baseUrl, home, detailPages = [] }) {
   if (home) {
     lines.push(
       "",
-      "Deze uitgave wordt opgebouwd uit de gepubliceerde Contentful-gegevens van de website. Nieuwe publicaties, zoals prijswijzigingen op de menukaart, verschijnen binnen 60 seconden ook in deze llms.txt en de gekoppelde markdown-pagina's."
+      "Deze uitgave wordt opgebouwd uit de gepubliceerde Contentful-gegevens van de website. De cache wordt na 60 seconden vernieuwd bij een volgend verzoek. Tijdens het vernieuwen kan tijdelijk een eerdere versie worden getoond."
     );
   }
 
@@ -361,10 +358,9 @@ export function buildLlmsTxt({ baseUrl, home, detailPages = [] }) {
     const sections = overview.sections
       .map(({ title: name, itemCount }) => `${name} (${itemCount})`)
       .join(", ");
-    const published = overview.updatedAt ? `, laatst bijgewerkt ${overview.updatedAt}` : "";
     lines.push(
       "",
-      `Actuele menukaart in Contentful: ${overview.sections.length} rubrieken en ${overview.itemCount} items${published}. Rubrieken: ${sections}.`
+      `Actuele menukaart in Contentful: ${overview.sections.length} rubrieken en ${overview.itemCount} items. Rubrieken: ${sections}.`
     );
   }
 
@@ -403,12 +399,16 @@ export function buildLlmsTxt({ baseUrl, home, detailPages = [] }) {
   }
 
   const pdfs = specials(home)
-    .map((offer) => ({ url: contentfulPdfUrl(editorialPdfAsset(editorialContent(offer.fields, "special"))), offer }))
+    .map((offer) => ({ url: contentfulPdfUrl(editorialPdfAsset(editorialContent(offer.fields, "special"))), title: offer.fields.title, description: firstParagraph(editorialContent(offer.fields, "special")) }))
+    .concat(detailPages.map(({ entry }) => ({ url: contentfulPdfUrl(entry.fields.document), title: entry.fields.title, description: detailDescription(entry) })))
     .filter(({ url }) => url);
 
   lines.push("", "## Optional", "");
-  for (const { url, offer } of pdfs) {
-    lines.push(`- [${oneLine(offer.fields.title)} (PDF)](${url}): ${sentence(offer.fields.description)}`);
+  const seenPdfs = new Set();
+  for (const { url, title, description } of pdfs) {
+    if (seenPdfs.has(url)) continue;
+    seenPdfs.add(url);
+    lines.push(`- [${oneLine(title)} (PDF)](${url}): ${sentence(description)}`);
   }
   lines.push(`- [Reserveren via Gotable](${RESERVATION_URL}): Online een tafel reserveren.`);
   lines.push("");
@@ -469,7 +469,7 @@ export function buildHomeMarkdown({ baseUrl, home }) {
 }
 
 export function buildDetailMarkdown({ baseUrl, entry, home }) {
-  const { title, body, images } = entry.fields;
+  const { title, body, images, document } = entry.fields;
   const lines = [
     `# ${oneLine(title)}`,
     "",
@@ -480,6 +480,9 @@ export function buildDetailMarkdown({ baseUrl, entry, home }) {
 
   const content = richTextToMarkdown(body);
   if (content) lines.push("", content);
+
+  const pdf = contentfulPdfUrl(document);
+  if (pdf) lines.push("", `[Download het menu als PDF](${pdf})`);
 
   const imageLinks = (images ?? [])
     .map((asset) => {

@@ -1,11 +1,16 @@
-import { buildLlmsTxt, getPublishedDetailPages, getPublishedHome, getSiteBaseUrl, setLlmsHeaders } from "@/lib/llms-txt";
+import { buildLlmsTxt, getPublishedDetailPages, getPublishedHome, getSiteBaseUrl, setLlmsHeaders, sendLlmsUnavailable } from "@/lib/llms-txt";
 
 export default async function handler(req, res) {
-  const [home, detailPages] = await Promise.all([
-    getPublishedHome(),
-    getPublishedDetailPages(),
-  ]);
+  try {
+    const [home, detailPages] = await Promise.all([
+      getPublishedHome(),
+      getPublishedDetailPages(),
+    ]);
 
-  setLlmsHeaders(res);
-  res.status(200).send(buildLlmsTxt({ baseUrl: getSiteBaseUrl(req), home, detailPages }));
+    const text = buildLlmsTxt({ baseUrl: getSiteBaseUrl(), home, detailPages });
+    setLlmsHeaders(res);
+    res.status(200).send(text);
+  } catch {
+    sendLlmsUnavailable(res);
+  }
 }

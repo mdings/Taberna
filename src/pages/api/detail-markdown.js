@@ -1,6 +1,7 @@
-import { buildDetailMarkdown, getPublishedDetailPage, getPublishedHome, getSiteBaseUrl, setLlmsHeaders } from "@/lib/llms-txt";
+import { buildDetailMarkdown, getPublishedDetailPage, getPublishedHome, getSiteBaseUrl, setLlmsHeaders, sendLlmsUnavailable } from "@/lib/llms-txt";
+import { detailRoutes } from "@/lib/site-urls";
 
-const slugs = new Set(["typisch-taberna", "munttheater-diner"]);
+const slugs = new Set(detailRoutes);
 
 export default async function handler(req, res) {
   const slug = req.query.slug;
@@ -9,16 +10,21 @@ export default async function handler(req, res) {
     return;
   }
 
-  const [entry, home] = await Promise.all([
-    getPublishedDetailPage(slug),
-    getPublishedHome(),
-  ]);
+  try {
+    const [entry, home] = await Promise.all([
+      getPublishedDetailPage(slug),
+      getPublishedHome(),
+    ]);
 
-  if (!entry) {
-    res.status(404).end("Not found");
-    return;
+    if (!entry) {
+      res.status(404).end("Not found");
+      return;
+    }
+
+    const markdown = buildDetailMarkdown({ baseUrl: getSiteBaseUrl(), entry, home });
+    setLlmsHeaders(res, "text/markdown");
+    res.status(200).send(markdown);
+  } catch {
+    sendLlmsUnavailable(res);
   }
-
-  setLlmsHeaders(res, "text/markdown");
-  res.status(200).send(buildDetailMarkdown({ baseUrl: getSiteBaseUrl(req), entry, home }));
 }

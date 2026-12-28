@@ -6,13 +6,21 @@
   bottom: max(16px, env(safe-area-inset-bottom));
   z-index: 20;
   max-width: min(290px, calc(100vw - 32px));
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
   min-height: 44px;
   padding: 10px 20px;
   background: $secondaryColor;
   color: #fff;
-  border-radius: 2px;
+  border-radius: 4px;
   text-decoration: none;
+
+  &__icon {
+    width: 24px;
+    height: 27px;
+    flex-shrink: 0;
+  }
 
   &:visited { color: #fff; }
   &:hover { background: $linkColor; }
