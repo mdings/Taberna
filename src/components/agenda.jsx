@@ -1,10 +1,10 @@
-import { agendaEvents, eventBookingUrl, formatEventDay } from "@/lib/agenda";
+import { agendaEvents, formatEventDay } from "@/lib/agenda";
+import { editorialContent } from "@/lib/editorial-content";
 import ContentfulPicture from "./contentful-picture";
 import EditorialText from "./editorial-text";
 
 function AgendaEvent({ event, day, today, draftMode, inspect }) {
-  const { title, time, description, image, bookingUrl, bookingLabel } = event.fields;
-  const url = eventBookingUrl(bookingUrl);
+  const { title, time, image } = event.fields;
 
   return (
     <li className="agenda__event">
@@ -16,8 +16,7 @@ function AgendaEvent({ event, day, today, draftMode, inspect }) {
       </div>
       <h3 {...inspect?.(event, "title")}>{title}</h3>
       <ContentfulPicture asset={image} className="section-image" sizes="(min-width: 768px) 50vw, 100vw" {...inspect?.(event, "image")} />
-      <EditorialText document={description} {...inspect?.(event, "description")} />
-      {url && <a href={url} {...inspect?.(event, bookingLabel ? "bookingLabel" : "bookingUrl")}>{bookingLabel || "Meer informatie"}</a>}
+      <EditorialText document={editorialContent(event.fields, "agenda")} linksInNewTab {...inspect?.(event, "content")} />
     </li>
   );
 }
@@ -31,7 +30,9 @@ export default function Agenda({ section, id, font, today, draftMode, inspect })
     <section className="section__agenda" id={id}>
       <div className="container">
         <h2 className={font.className} {...inspect?.(section, "title")}>{title}</h2>
-        <EditorialText document={introduction} {...inspect?.(section, "introduction")} />
+        <div className="agenda__introduction">
+          <EditorialText document={introduction} {...inspect?.(section, "introduction")} />
+        </div>
         {events.length ? (
           <ul className="agenda__events" {...inspect?.(section, "events")}>
             {events.map(({ event, day }) => <AgendaEvent key={event.sys.id} event={event} day={day} today={today} draftMode={draftMode} inspect={inspect} />)}

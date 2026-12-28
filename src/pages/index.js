@@ -8,6 +8,7 @@ import Contact from "@/components/contact";
 import SeoHead from "@/components/seo-head";
 import Announcement from "@/components/announcement";
 import { getAnnouncement, getHomeContent } from "@/lib/contentful";
+import { contentfulDraftMode } from "@/lib/contentful-draft-mode";
 import { homepageSectionAnchors } from "@/lib/home-sections";
 import { agendaDay } from "@/lib/agenda";
 import { homepageMetadata, restaurantGraph } from "@/lib/seo";
@@ -25,6 +26,7 @@ const ac = Amatic_SC({
 });
 
 export async function getStaticProps({ draftMode = false }) {
+  draftMode = contentfulDraftMode(draftMode);
   const [home, announcement] = await Promise.all([getHomeContent({ draftMode }), getAnnouncement({ draftMode })]);
   return {
     props: { home, announcement, draftMode, today: agendaDay() },

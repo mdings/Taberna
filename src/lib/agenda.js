@@ -26,13 +26,3 @@ export function agendaEvents(section, today, draftMode = false) {
     .sort((left, right) => (left.day ?? "9999").localeCompare(right.day ?? "9999")
       || (left.event.fields.time || "").localeCompare(right.event.fields.time || ""));
 }
-
-export function eventBookingUrl(value) {
-  if (!value) return null;
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" ? url.href : null;
-  } catch {
-    return null;
-  }
-}

@@ -1,5 +1,6 @@
 import { createClient } from "contentful";
 import { homepageSections } from "./home-sections";
+import { editorialContent, editorialPdfAsset } from "./editorial-content";
 
 export const menuEntryId = process.env.CONTENTFUL_MENU_ENTRY_ID || "70rtKHhJPaHtxERhg4gk5w";
 export const galleryEntryId = process.env.CONTENTFUL_GALLERY_ENTRY_ID || "7Ki9Lcqcz94oUPdJS0gxKS";
@@ -64,5 +65,5 @@ export async function getAnnouncement({ draftMode }) {
 
 export async function getDinnerDocument() {
   const offer = await getEntry({ content_type: "specialOffer", "sys.id": "2XjiUU8v09hyHasG2e6IqV", include: 1 }, { label: "dinner menu PDF" });
-  return offer?.fields.document;
+  return offer && editorialPdfAsset(editorialContent(offer.fields, "special"));
 }

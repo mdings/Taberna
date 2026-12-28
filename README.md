@@ -14,14 +14,24 @@ npm run dev
 
 Open [localhost:3000](http://localhost:3000).
 
+### Local draft preview
+
+With `CONTENTFUL_PREVIEW_ACCESS_TOKEN` configured in `.env.local`, `npm run dev` automatically shows the latest saved Contentful drafts on the homepage and detail pages, including draft and past Agenda events. Refresh after saving in Contentful; publishing is not required. These pages use the existing Live Preview integration and are marked `noindex, nofollow`. No preview URL or secret is needed for local development.
+
+Set `CONTENTFUL_LOCAL_PREVIEW=false` in `.env.local` to check the published version locally. If the preview token is missing, development falls back to published content and logs a warning. The token must be a **Content Preview API** token, not the Content Delivery API token, and stays server-side.
+
+Automatic draft preview only applies to `npm run dev`. Production builds, `npm start`, and Vercel deployments keep using published content unless authenticated Draft Mode is explicitly enabled. Markdown, sitemap, and PDF endpoints continue to use published content. Keep the development server private, since its pages can contain unpublished content.
+
 ## Editing the homepage in Contentful
 
 Open [Homepage – Taberna Weert](https://app.contentful.com/spaces/y7xio8b6lt17/environments/master/entries/6u1fu7pLWquc2VXD201HoQ) and select **Live Preview**. Drag entries in **Secties** to change the homepage order, or add and remove entries from the list. Publish **Homepage** to make the new order public. Open a linked entry in the editor or use Inspector Mode to edit the section's content.
 
 - **Websitegegevens en openingstijden**: edit the logo, cover photo, navigation labels, address, phone number, email, social link, and kitchen hours. Contact details and hours update in both the header and footer.
 - **Tekstsecties**: edit section headings, rich text, images, and presentation. Two consecutive sections with **Weergave → kolom** appear side by side on desktop and stack on mobile. The homepage entry also holds its browser title and meta description.
-- **Specials**: open the section in **Secties** to edit its heading or reorder its offers. Open a linked offer to edit the Munttheater Diner or Typisch Taberna page, or replace the Thursday PDF. The two detail-page links stay in the same preview pane while in Draft Mode. The existing PDF URLs redirect to the published documents linked from the Thursday offer and the Typisch Taberna detail page.
+- **Specials**: open the section in **Secties** to edit its heading or reorder its offers. Each offer uses **Omschrijving en links** for text and inline links, like the Meldingsbalk. Select words and use Link to enter an HTTPS URL or `/munttheater-diner` / `/typisch-taberna`; use **Link to asset** for a PDF. All links in offers and events open in a new tab. Edit the fixed detail pages as separate entries. The Thursday PDF URL redirects to the first published PDF asset linked in that offer’s text; the Typisch Taberna PDF URL still uses the detail page’s download asset.
 - **Specials & Agenda**: move the **Twee kolommen** entry in **Secties**, or open **Kolommen in volgorde** to swap the two blocks. The first block appears on the left on desktop and first on mobile. In **Agenda**, link published **Evenement** entries. Upcoming events are sorted by date and optional Dutch local time; an empty agenda is visible in Live Preview but takes no space on the public homepage. Deploy support for the row before publishing the draft Homepage placement.
+
+For **Agenda – Evenement**, write descriptions and reservation links together in **Omschrijving en links**, using the same rich-text link controls. The previous description/URL/link-label fields on events and offers are disabled but retained for rollback and published-entry compatibility. The four offers and two existing events have been migrated as unpublished changes; deploy the new renderer before publishing these changes. No content entries were automatically published.
 
 Edit prices on the linked dishes and reorder dishes under **Items in volgorde** on their menu section. Prices are display text, so both `8,-` and `5,- / 7,-` are valid. Publish changed dishes and any sections or menu entries whose links changed. Publish the homepage when its own fields or section order change.
 

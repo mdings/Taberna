@@ -1,7 +1,8 @@
 import { contentfulAssetUrl, contentfulPdfUrl } from "@/lib/contentful-assets";
 import { getDetailContent, getHomeContent } from "@/lib/contentful";
 import { homepageLeafSections, sectionType } from "@/lib/home-sections";
-import { agendaDay, agendaEvents, eventBookingUrl, formatEventDay } from "@/lib/agenda";
+import { agendaDay, agendaEvents, formatEventDay } from "@/lib/agenda";
+import { allowedEditorialLink, editorialContent, editorialPdfAsset } from "./editorial-content";
 import { canonicalOrigin, detailRoutes } from "@/lib/site-urls";
 
 const REVALIDATE_SECONDS = 60;
@@ -97,7 +98,12 @@ function inlineMarkdown(node) {
   }
   if (node.nodeType === "hyperlink") {
     const text = (node.content ?? []).map(inlineMarkdown).join("");
-    return node.data?.uri ? `[${text}](${node.data.uri})` : text;
+    return allowedEditorialLink(node.data?.uri) ? `[${text}](${node.data.uri})` : text;
+  }
+  if (node.nodeType === "asset-hyperlink") {
+    const text = (node.content ?? []).map(inlineMarkdown).join("");
+    const url = contentfulPdfUrl(node.data?.target);
+    return url ? `[${text}](${url})` : text;
   }
   return (node.content ?? []).map(inlineMarkdown).join("");
 }
@@ -289,29 +295,19 @@ function specials(home) {
     .flatMap((entry) => (entry.fields.offers ?? []).map(resolved).filter(Boolean));
 }
 
-function offerUrl(offer) {
-  const slug = oneLine(offer?.fields?.detailPage?.fields?.slug);
-  const route = DETAIL_ROUTES.find((item) => item.slug === slug);
-  return route?.path ?? contentfulPdfUrl(offer?.fields?.document);
-}
-
-function specialsMarkdown(section, baseUrl) {
+function specialsMarkdown(section) {
   const offers = (section.fields.offers ?? []).map(resolved).filter(Boolean);
   const lines = [];
   const title = oneLine(section.fields.title);
   if (title) lines.push(`## ${title}`);
 
   for (const offer of offers) {
-    const { title: offerTitle, description, linkLabel } = offer.fields;
+    const { title: offerTitle } = offer.fields;
     const label = oneLine(offerTitle);
     if (!label) continue;
-    const url = offerUrl(offer);
-    const detail = oneLine(description);
     lines.push(
       `### ${label}`,
-      [detail, url && oneLine(linkLabel) && `- [${oneLine(linkLabel)}](${new URL(url, baseUrl)})`]
-        .filter(Boolean)
-        .join("\n")
+      richTextToMarkdown(editorialContent(offer.fields, "special"))
     );
   }
 
@@ -396,7 +392,7 @@ export function buildLlmsTxt({ baseUrl, home, detailPages = [] }) {
   }
 
   const pdfs = specials(home)
-    .map((offer) => ({ url: contentfulPdfUrl(offer.fields.document), offer }))
+    .map((offer) => ({ url: contentfulPdfUrl(editorialPdfAsset(editorialContent(offer.fields, "special"))), offer }))
     .filter(({ url }) => url);
 
   lines.push("", "## Optional", "");
@@ -426,17 +422,15 @@ export function buildHomeMarkdown({ baseUrl, home }) {
         lines.push("", textSectionMarkdown(section));
         break;
       case "specialsSection":
-        lines.push("", specialsMarkdown(section, baseUrl));
+        lines.push("", specialsMarkdown(section));
         break;
       case "agendaSection": {
         const events = agendaEvents(section, today);
         if (!events.length) break;
         lines.push("", `## ${oneLine(section.fields.title)}`, richTextToMarkdown(section.fields.introduction));
         for (const { event, day } of events) {
-          const { title, time, description, bookingLabel, bookingUrl } = event.fields;
-          const link = eventBookingUrl(bookingUrl);
-          lines.push(`### ${oneLine(title)}`, [formatEventDay(day), oneLine(time)].filter(Boolean).join(" · "), richTextToMarkdown(description));
-          if (link) lines.push(`[${oneLine(bookingLabel) || "Meer informatie"}](${link})`);
+          const { title, time } = event.fields;
+          lines.push(`### ${oneLine(title)}`, [formatEventDay(day), oneLine(time)].filter(Boolean).join(" · "), richTextToMarkdown(editorialContent(event.fields, "agenda")));
         }
         break;
       }
