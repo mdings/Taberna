@@ -31,9 +31,14 @@
     font-weight: bolder;
     font-size: 15px;
 
-    a {
+    a,
+    .editorial-text a {
         color: #fff;
         text-decoration: underline;
+
+        &:visited,
+        &:hover { color: #fff; }
+        &:focus-visible { outline-color: #fff; }
     }
 
     span {
@@ -61,8 +66,8 @@ body {
     line-height: 1.6;
     font-weight: 300;
     font-size: 15px;
-    background-color: #fff;
-    color: #fff;
+    background-color: $warmSurfaceColor;
+    color: $textColor;
 
     &.is-menu-active {
         overflow: hidden;
@@ -161,7 +166,24 @@ em {
     ul, ol { padding-inline-start: 1.5em; text-align: start; }
     ul { list-style: disc; }
     ol { list-style: decimal; }
-    a { text-decoration: underline; }
+}
+
+.editorial-text a,
+.section__menu a,
+.detail-copy a,
+.detail-breadcrumb a {
+    color: $linkColor;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+
+    &:visited { color: $linkColor; }
+    &:hover { color: $textColor; }
+    &:focus-visible {
+        outline: 2px solid $linkColor;
+        outline-offset: 4px;
+        border-radius: 2px;
+    }
 }
 
 .section-image img {
@@ -171,6 +193,7 @@ em {
 }
 
 .section__header {
+    color: #fff;
     height: 750px;
     text-align: center;
     position: relative;
@@ -393,8 +416,8 @@ em {
 .section__intro {
     padding-top: 75px;
     text-align: center;
-    color: #000;
-    background-color: #fff;
+    color: $textColor;
+    background-color: $surfaceColor;
     position: relative;
     padding-bottom: 100px;
     .container {
@@ -432,7 +455,7 @@ em {
 .section__jobs {
     padding-top: 75px;
     text-align: center;
-    color: #000;
+    color: $textColor;
     position: relative;
     padding-bottom: 100px;
 
@@ -440,7 +463,7 @@ em {
 }
 
 .section__jobs {
-    background-color: #E8E6BD30;
+    background-color: $softOliveColor;
 }
 
 
@@ -517,26 +540,6 @@ em {
     .editorial-text { width: 100%; }
 }
 
-.section__specials .editorial-text a,
-.section__agenda .editorial-text a {
-    display: inline;
-    max-width: 100%;
-    color: #625744;
-    font-weight: inherit;
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 4px;
-
-    &:visited { color: #625744; }
-    &:hover { color: $mainColor; }
-    &:focus-visible {
-        outline: 2px solid #5e503b;
-        outline-offset: 5px;
-        border-radius: 2px;
-    }
-
-}
-
 .homepage-columns {
     margin-inline: auto;
     max-width: $maxWidth;
@@ -590,7 +593,7 @@ em {
 .section__agenda {
     .agenda__introduction:has(.editorial-text) {
         margin-bottom: 20px;
-        color: #575247;
+        color: $mutedTextColor;
     }
 
     .agenda__event {
@@ -607,7 +610,7 @@ em {
         letter-spacing: 0.06em;
         text-transform: uppercase;
         font-weight: normal;
-        color: #625744;
+        color: $mutedTextColor;
     }
 
     .agenda__past {
@@ -635,7 +638,7 @@ em {
 
 .section__about {
     background-color: $tertiaryColor;
-    color: #000;
+    color: $textColor;
     text-align: center;
     padding-top: 30px;
     padding-bottom: 50px;
@@ -819,7 +822,7 @@ em {
     padding-top: 30px;
     padding-bottom: 30px;
     text-align: center;
-    color: #333;
+    color: $textColor;
     background-color: #fff;
 
     .menu__text {
@@ -867,7 +870,7 @@ em {
         &__outro {
             font-weight: bold;
             display: inline-block;
-            background-color: #DDCFD5;
+            background-color: $menuNoteColor;
             padding: 40px;
         }
 
@@ -971,7 +974,7 @@ em {
 .section__form {
     padding-top: 30px;
     padding-bottom: 30px;
-    color: #333;
+    color: $textColor;
     text-align: center;
 }
 
@@ -984,7 +987,7 @@ em {
 
 footer {
     padding: 40px 0;
-    background-color: #250301;
+    background-color: $footerColor;
     color: #fff;
 
      a {

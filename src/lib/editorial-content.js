@@ -3,6 +3,12 @@ import { contentfulPdfUrl } from "./contentful-assets";
 const text = (value) => ({ nodeType: "text", value, marks: [], data: {} });
 const paragraph = (content) => ({ nodeType: "paragraph", data: {}, content });
 
+export function editorialEntryUrl(entry) {
+  if (entry?.sys?.contentType?.sys?.id !== "detailPage") return null;
+  const slug = entry.fields?.slug;
+  return ["munttheater-diner", "typisch-taberna"].includes(slug) ? `/${slug}` : null;
+}
+
 export function allowedEditorialLink(uri) {
   if (typeof uri !== "string" || /[\s\\\u0000-\u001f]/.test(uri)) return false;
   if (/^(?:#|\/(?!\/))/.test(uri)) return true;

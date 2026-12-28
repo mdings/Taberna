@@ -4,7 +4,7 @@ export default function Document() {
   return (
     <Html lang="nl">
       <Head />
-      <body style={{'backgroundColor': '#f1f3f4'}}>
+      <body>
         <Main />
         <NextScript />
       </body>

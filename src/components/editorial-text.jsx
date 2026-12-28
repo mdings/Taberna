@@ -1,6 +1,6 @@
 import { documentToReactComponents } from "@contentful/rich-text-react-renderer";
 import { contentfulPdfUrl } from "@/lib/contentful-assets";
-import { allowedEditorialLink } from "@/lib/editorial-content";
+import { allowedEditorialLink, editorialEntryUrl } from "@/lib/editorial-content";
 
 function isPdfLink(uri) {
   return /\.pdf(?:$|[?#])/i.test(uri);
@@ -23,6 +23,10 @@ const options = {
       const url = contentfulPdfUrl(data.target);
       return url ? <a href={url} target="_blank" rel="noopener noreferrer">{children}<span className="visually-hidden"> (opent in een nieuw tabblad)</span></a> : children;
     },
+    "entry-hyperlink": ({ data }, children) => {
+      const url = editorialEntryUrl(data.target);
+      return url ? <a href={url}>{children}</a> : children;
+    },
   },
 };
 
@@ -35,6 +39,10 @@ export default function EditorialText({ document, linksInNewTab = false, ...attr
       hyperlink: ({ data }, children) => allowedEditorialLink(data.uri)
         ? <a href={data.uri} target="_blank" rel="noopener noreferrer">{children}<span className="visually-hidden"> (opent in een nieuw tabblad)</span></a>
         : children,
+      "entry-hyperlink": ({ data }, children) => {
+        const url = editorialEntryUrl(data.target);
+        return url ? <a href={url} target="_blank" rel="noopener noreferrer">{children}<span className="visually-hidden"> (opent in een nieuw tabblad)</span></a> : children;
+      },
     },
   } : options;
   return <div className="editorial-text" {...attributes}>{documentToReactComponents(document, renderOptions)}</div>;

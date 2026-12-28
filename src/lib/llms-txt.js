@@ -2,7 +2,7 @@ import { contentfulAssetUrl, contentfulPdfUrl } from "@/lib/contentful-assets";
 import { getDetailContent, getHomeContent } from "@/lib/contentful";
 import { homepageLeafSections, sectionType } from "@/lib/home-sections";
 import { agendaDay, agendaEvents, formatEventDay } from "@/lib/agenda";
-import { allowedEditorialLink, editorialContent, editorialPdfAsset } from "./editorial-content";
+import { allowedEditorialLink, editorialContent, editorialEntryUrl, editorialPdfAsset } from "./editorial-content";
 import { canonicalOrigin, detailRoutes } from "@/lib/site-urls";
 
 const REVALIDATE_SECONDS = 60;
@@ -103,6 +103,11 @@ function inlineMarkdown(node) {
   if (node.nodeType === "asset-hyperlink") {
     const text = (node.content ?? []).map(inlineMarkdown).join("");
     const url = contentfulPdfUrl(node.data?.target);
+    return url ? `[${text}](${url})` : text;
+  }
+  if (node.nodeType === "entry-hyperlink") {
+    const text = (node.content ?? []).map(inlineMarkdown).join("");
+    const url = editorialEntryUrl(node.data?.target);
     return url ? `[${text}](${url})` : text;
   }
   return (node.content ?? []).map(inlineMarkdown).join("");
