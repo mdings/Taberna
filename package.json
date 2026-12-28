@@ -10,7 +10,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint src",
-    "test:markdown": "node tests/markdown.mjs"
+    "test:markdown": "node tests/markdown.mjs",
+    "test:seo": "node tests/seo.mjs"
   },
   "dependencies": {
     "@contentful/live-preview": "^4.10.28",

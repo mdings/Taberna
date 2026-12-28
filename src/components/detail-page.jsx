@@ -27,10 +27,11 @@ function DetailContent({ entry, draftMode, inspect }) {
 
   const gallery = (
     <div className="detail-images" {...inspect?.(entry, "images")}>
-      {images?.filter((asset) => asset?.fields).map((asset) => (
+      {images?.filter((asset) => asset?.fields).map((asset, index) => (
         <ContentfulPicture
           key={asset.sys.id}
           asset={asset}
+          priority={!menuDocument && index === 0}
           sizes={menuDocument ? "(max-width: 800px) 100vw, 800px" : "100vw"}
           {...inspect?.(asset, "file", "asset")}
         />

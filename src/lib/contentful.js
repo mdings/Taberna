@@ -1,6 +1,7 @@
 import { createClient } from "contentful";
 import { homepageSections } from "./home-sections";
 import { editorialContent, editorialPdfAsset } from "./editorial-content";
+import { productionContent } from "./contentful-production";
 
 export const menuEntryId = process.env.CONTENTFUL_MENU_ENTRY_ID || "70rtKHhJPaHtxERhg4gk5w";
 export const galleryEntryId = process.env.CONTENTFUL_GALLERY_ENTRY_ID || "7Ki9Lcqcz94oUPdJS0gxKS";
@@ -35,8 +36,9 @@ async function getEntry(query, { draftMode = false, label }) {
     const status = error?.response?.status;
     throw new Error(`Could not load the ${draftMode ? "draft" : "published"} Contentful ${label}${status ? ` (HTTP ${status})` : ""}.`);
   }
-  // Keep the complete entry shape, including nested sys links, for Live Preview.
-  return entry ? JSON.parse(JSON.stringify(entry)) : null;
+  if (!entry) return null;
+  const serializable = JSON.parse(JSON.stringify(entry));
+  return draftMode ? serializable : productionContent(serializable);
 }
 
 export async function getHomeContent({ draftMode }) {

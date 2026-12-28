@@ -1,5 +1,18 @@
 # Taberna SEO review
 
+## Current local optimization checks — 28 December 2026
+
+Deployment/domain routing is outside the current implementation scope. Validate locally before the owner moves the build to the public domain.
+
+- Production Contentful responses retain rendering fields and essential entry IDs/types/timestamps, but omit editor-only system metadata. Navigation destinations are reduced to ID references instead of duplicating resolved menus and galleries. Preview responses remain unchanged for Live Preview.
+- Against the same published content, homepage serialized page data fell from 202,242 to 73,267 bytes (about 64%). Navigation fell from 86,273 to 1,275 bytes. HTML fell from approximately 316 kB to 188 kB uncompressed; local gzip estimates fell from 42.7 kB to 30.5 kB. These are payload measurements, not measured Core Web Vitals gains.
+- Mobile gallery enhancement waits until within 400px of the viewport; original server-rendered photos remain available. The leading Munttheater detail image loads eagerly at high priority, while below-copy menu images remain lazy.
+- Restaurant JSON-LD includes the documented `menu` URL as well as `hasMenu`. No unverified address details, business hours, coordinates or prices were added.
+- Run `npm run test:seo` for projection/navigation/schema tests. After `npm run build`, start `npm run start -- --port 3101`, then run `npm run test:seo -- http://localhost:3101` for local production HTTP, metadata, canonical, heading, JSON-LD, lead-image priority, 128 KiB page-data budget, robots/sitemap, Markdown and 404 checks. Use a production server, not automatic local draft preview, for these integration checks.
+- Also run `npm run test:markdown` and `npm run lint`. Browser validation of deferred carousel behavior and mobile performance remains required; recent Lighthouse attempts failed due to the Chrome connection closing, so no new performance score is claimed.
+
+The earlier audit below is retained as historical context, not a fresh assessment of deployment or performance.
+
 The audit checked the public custom domain, the Vercel site, and the current Next.js project. The apex domain redirects to `www.tabernaweert.nl`; `www` and the Vercel hostname were serving different versions of the site. Neither hostname returned a sitemap, robots file, canonical tag, or restaurant structured data.
 
 ## Implemented

@@ -44,7 +44,7 @@ export function restaurantGraph(home, metadata) {
         ...(site?.facebookUrl?.startsWith("https://www.facebook.com/") && { sameAs: [site.facebookUrl] }),
         ...(image && { image: image.url }),
         ...(logo && { logo: logo.url }),
-        ...(hasMenu && { hasMenu: `${page}#menu` }),
+        ...(hasMenu && { hasMenu: `${page}#menu`, menu: `${page}#menu` }),
       },
     ],
   };

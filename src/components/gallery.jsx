@@ -62,6 +62,8 @@ function GalleryLayout({ photos, id, label, inspectorProps, inspect }) {
 
     const mobile = window.matchMedia("(width < 768px)");
     let carousel;
+    let observer;
+    let nearViewport = false;
 
     function stop() {
       carousel?.destroy();
@@ -71,7 +73,7 @@ function GalleryLayout({ photos, id, label, inspectorProps, inspect }) {
     function update() {
       if (!mobile.matches) {
         stop();
-      } else if (!carousel) {
+      } else if (nearViewport && !carousel) {
         const Flickity = require("flickity");
         const initialIndex = Array.from(gallery.children).findIndex((photo) => `#${photo.id}` === window.location.hash);
         carousel = new Flickity(gallery, {
@@ -89,8 +91,20 @@ function GalleryLayout({ photos, id, label, inspectorProps, inspect }) {
     };
     mobile.addEventListener("change", update);
     gallery.addEventListener("load", resize, true);
-    update();
+    if ("IntersectionObserver" in window) {
+      observer = new IntersectionObserver((entries) => {
+        if (!entries.some(({ isIntersecting }) => isIntersecting)) return;
+        nearViewport = true;
+        observer.disconnect();
+        update();
+      }, { rootMargin: "400px" });
+      observer.observe(gallery);
+    } else {
+      nearViewport = true;
+      update();
+    }
     return () => {
+      observer?.disconnect();
       mobile.removeEventListener("change", update);
       gallery.removeEventListener("load", resize, true);
       stop();
