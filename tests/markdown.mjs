@@ -47,10 +47,14 @@ const baseUrl = "https://www.tabernaweert.nl";
 const markdown = lib.buildHomeMarkdown({ baseUrl, home });
 for (const expected of ["Frietjes erbij? — 4,-", "Bij de burger", "Met saus", "![Team Taberna](https://images.ctfassets.net/test/team.jpg)"]) assert.ok(markdown.includes(expected), expected);
 assert.ok(!markdown.includes("Expired"));
+assert.ok(markdown.includes("## Old agenda"));
+assert.ok(markdown.includes("Er zijn momenteel geen aankomende evenementen gepland."));
 assert.ok(lib.buildDetailMarkdown({ baseUrl, entry: detail, home }).includes("[Download het menu als PDF](https://assets.ctfassets.net/test/menu.pdf)"));
 const index = lib.buildLlmsTxt({ baseUrl, home, detailPages: [{ path: "/typisch-taberna", entry: detail }] });
 assert.ok(index.includes("[Detail (PDF)](https://assets.ctfassets.net/test/menu.pdf)"));
+assert.ok(index.includes("Old agenda"), "empty agenda remains listed in the public index");
 assert.ok(!index.includes("laatst bijgewerkt"));
+assert.ok(!/Contentful|cache|60 seconden/i.test(index), "public index must not describe CMS or caching implementation");
 assert.equal(lib.richTextToMarkdown(document({ nodeType: "hr", content: [] })), "---");
 assert.equal(lib.richTextToMarkdown(document({ nodeType: "unordered-list", content: [
   { nodeType: "list-item", content: [paragraph("Parent"), { nodeType: "ordered-list", content: [{ nodeType: "list-item", content: [paragraph("Child")] }] }] },

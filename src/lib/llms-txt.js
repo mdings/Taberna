@@ -347,26 +347,17 @@ export function buildLlmsTxt({ baseUrl, home, detailPages = [] }) {
     ...getContactLines(site),
   ];
 
-  if (home) {
-    lines.push(
-      "",
-      "Deze uitgave wordt opgebouwd uit de gepubliceerde Contentful-gegevens van de website. De cache wordt na 60 seconden vernieuwd bij een volgend verzoek. Tijdens het vernieuwen kan tijdelijk een eerdere versie worden getoond."
-    );
-  }
-
   if (overview) {
     const sections = overview.sections
       .map(({ title: name, itemCount }) => `${name} (${itemCount})`)
       .join(", ");
     lines.push(
       "",
-      `Actuele menukaart in Contentful: ${overview.sections.length} rubrieken en ${overview.itemCount} items. Rubrieken: ${sections}.`
+      `Menukaart: ${overview.sections.length} rubrieken en ${overview.itemCount} items. Rubrieken: ${sections}.`
     );
   }
 
-  const today = agendaDay();
   const homeTopics = homepageLeafSections(home)
-    .filter((entry) => sectionType(entry) !== "agendaSection" || agendaEvents(entry, today).length)
     .map((entry) => oneLine(entry.fields.title)).filter(Boolean);
 
   lines.push(
@@ -389,7 +380,7 @@ export function buildLlmsTxt({ baseUrl, home, detailPages = [] }) {
     "",
     "## Markdown",
     "",
-    `- [Homepage als markdown](${baseUrl}/index.md): Volledige homepage-inhoud uit Contentful, met de menukaart inclusief prijzen en omschrijvingen.`
+    `- [Homepage als markdown](${baseUrl}/index.md): Volledige homepage-inhoud, met de menukaart inclusief prijzen en omschrijvingen.`
   );
 
   for (const { path, entry } of detailPages) {
@@ -437,8 +428,8 @@ export function buildHomeMarkdown({ baseUrl, home }) {
         break;
       case "agendaSection": {
         const events = agendaEvents(section, today);
-        if (!events.length) break;
-        lines.push("", `## ${oneLine(section.fields.title)}`, richTextToMarkdown(section.fields.introduction));
+        lines.push("", `## ${oneLine(section.fields.title) || "Agenda"}`, richTextToMarkdown(section.fields.introduction));
+        if (!events.length) lines.push("Er zijn momenteel geen aankomende evenementen gepland.");
         for (const { event, day } of events) {
           const { title, time } = event.fields;
           lines.push(`### ${oneLine(title)}`, [formatEventDay(day), oneLine(time)].filter(Boolean).join(" · "), richTextToMarkdown(editorialContent(event.fields, "agenda")));
