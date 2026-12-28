@@ -173,6 +173,25 @@ em {
     ol { list-style: decimal; }
 }
 
+// Editorial typography only: preserve menu rows, utility text and image widths.
+:is(.section__intro, .section__copy, .section__jobs, .about__column,
+    .section__specials, .section__agenda, .detail-copy) {
+    :is(h1, h2, h3, h4, h5, h6) {
+        text-wrap: balance;
+    }
+
+    .editorial-text p {
+        text-wrap: pretty;
+    }
+}
+
+:is(.section__intro, .section__copy, .section__jobs, .about__column, .detail-copy) {
+    .editorial-text > :is(p, ul, ol, blockquote) {
+        max-inline-size: 62ch;
+        margin-inline: auto;
+    }
+}
+
 .editorial-image {
     display: block;
     clear: both;
