@@ -173,6 +173,20 @@ em {
     ol { list-style: decimal; }
 }
 
+.editorial-image {
+    display: block;
+    clear: both;
+    margin-block: 24px;
+
+    img {
+        display: block;
+        width: 100%;
+        max-width: 800px;
+        height: auto;
+        margin-inline: auto;
+    }
+}
+
 // Keep the new-tab cue consistent for editorial links and PDF downloads.
 a[target="_blank"]::after {
     content: "";
@@ -810,6 +824,10 @@ a[target="_blank"]::after {
 
     .menu__text {
         white-space: pre-line;
+    }
+
+    .menu__note {
+        margin-block: 12px 28px;
     }
 
     .menu__introduction strong {

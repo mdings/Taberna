@@ -135,6 +135,12 @@ export function richTextToMarkdown(document) {
 
   const blocks = [];
   for (const node of document.content) {
+    if (node.nodeType === "embedded-asset-block") {
+      const asset = node.data?.target;
+      const url = asset?.fields?.file?.contentType?.startsWith("image/") && contentfulAssetUrl(asset);
+      if (url) blocks.push(`![${oneLine(asset.fields.description || asset.fields.title)}](${url})`);
+      continue;
+    }
     const text = blockText(node);
     if (!text) continue;
 

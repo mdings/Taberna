@@ -1,6 +1,7 @@
 import { documentToReactComponents } from "@contentful/rich-text-react-renderer";
 import { contentfulPdfUrl } from "@/lib/contentful-assets";
 import { allowedEditorialLink, editorialEntryUrl } from "@/lib/editorial-content";
+import ContentfulPicture from "./contentful-picture";
 
 function isPdfLink(uri) {
   return /\.pdf(?:$|[?#])/i.test(uri);
@@ -14,6 +15,9 @@ const options = {
     underline: (text) => <u>{text}</u>,
   },
   renderNode: {
+    "embedded-asset-block": ({ data }) => (
+      <ContentfulPicture asset={data.target} className="editorial-image" sizes="(max-width: 800px) 100vw, 800px" />
+    ),
     hyperlink: ({ data }, children) => {
       if (!allowedEditorialLink(data.uri)) return children;
       const externalPdf = isPdfLink(data.uri);
