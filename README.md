@@ -74,6 +74,12 @@ The links use the request host by default. Set `SITE_URL` (see `.env.example`) t
 
 ## Production
 
+### Reservations and privacy
+
+The homepage uses a compact **Reserveren** link that opens GoTable in a new tab. There is no GoTable script, embedded form, dialog, or consent-preference storage on Taberna. `/privacy` is linked from the footer. Development always shows the reservation link, including with local draft preview enabled. Production Draft Mode hides it.
+
+GoTable handles reservations and its cookies on its own website after the visitor follows the link. No cookie banner is added solely for this outbound link. This is not a legal compliance certification. Before launch, confirm Taberna's actual processing purposes, legal bases, retention periods, provider arrangements and contact details; have the notice reviewed and complete a clean-browser cookie/storage/network audit of the deployed site. No reservation should be submitted for testing without authorization. Re-audit if integrations change; any future consent-required tracking must be blocked until genuine consent is given.
+
 See the [SEO review and launch checks](docs/seo-review.md) before switching the custom domain or submitting the sitemap.
 
 Configure the deployment to use Node.js 24, then run:

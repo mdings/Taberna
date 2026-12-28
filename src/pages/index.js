@@ -1,5 +1,5 @@
 import Head from "next/head";
-import Script from "next/script";
+import Link from "next/link";
 import dynamic from "next/dynamic";
 import { Merriweather, Amatic_SC } from "next/font/google";
 import Header from "@/components/header";
@@ -7,6 +7,7 @@ import HomepageSections from "@/components/homepage-sections";
 import Contact from "@/components/contact";
 import SeoHead from "@/components/seo-head";
 import Announcement from "@/components/announcement";
+import Reservations from "@/components/reservations";
 import { getAnnouncement, getHomeContent } from "@/lib/contentful";
 import { contentfulDraftMode } from "@/lib/contentful-draft-mode";
 import { homepageSectionAnchors } from "@/lib/home-sections";
@@ -77,15 +78,11 @@ function Homepage({ home, announcement, today, draftMode = false, inspect, openE
         <footer>
           <div className="container">
             <Contact site={siteDetails} inspect={inspect} />
+            <p className="footer-privacy"><Link href="/privacy">Privacy en cookies</Link></p>
           </div>
         </footer>
 
-        {!draftMode && (
-          <Script
-            type="text/javascript"
-            src="https://gotable.app/restaurants/130189/reservations/new.js?locale=nl&layout=floating&variant=themed/337&position=bottom-right"
-          />
-        )}
+        {(!draftMode || process.env.NODE_ENV === "development") && <Reservations />}
       </div>
     </>
   );

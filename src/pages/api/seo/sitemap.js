@@ -8,7 +8,7 @@ export default async function handler(req, res) {
   }
   try {
     const pages = await Promise.all(detailRoutes.map((slug) => getDetailContent(slug, { draftMode: false })));
-    const paths = ["/", ...detailRoutes.filter((_, index) => pages[index]).map((slug) => `/${slug}`)];
+    const paths = ["/", "/privacy", ...detailRoutes.filter((_, index) => pages[index]).map((slug) => `/${slug}`)];
     const urls = paths.map((path) => `<url><loc>${canonicalUrl(path)}</loc></url>`).join("\n");
     res.setHeader("Content-Type", "application/xml; charset=utf-8");
     res.setHeader("Cache-Control", "public, max-age=0, s-maxage=300, stale-while-revalidate=3600");
