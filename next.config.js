@@ -1,10 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  experimental: {
-    // The Pages Router loads the CSS optimizer via the `critters` package alias.
-    optimizeCss: process.env.NODE_ENV === 'production',
-  },
   async rewrites() {
     return {
       beforeFiles: [
