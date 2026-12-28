@@ -46,7 +46,7 @@ export async function getHomeContent({ draftMode }) {
     include: 4,
     // Keep the full Preview API response for the Live Preview SDK. Only delivery
     // can omit the deprecated links, which would duplicate the section graph.
-    ...(!draftMode && { select: "sys,fields.title,fields.seoTitle,fields.seoDescription,fields.siteDetails,fields.sections" }),
+    ...(!draftMode && { select: "sys,fields.title,fields.seoTitle,fields.seoDescription,fields.siteDetails,fields.sections,fields.navigation" }),
   }, { draftMode, label: "homepage" });
   if (!entry) throw new Error(`Contentful homepage entry ${homeEntryId} was not found.`);
   if (!draftMode && (!entry.fields.siteDetails?.fields || homepageSections(entry).length === 0)) {

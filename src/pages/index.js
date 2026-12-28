@@ -10,7 +10,7 @@ import Announcement from "@/components/announcement";
 import Reservations from "@/components/reservations";
 import { getAnnouncement, getHomeContent } from "@/lib/contentful";
 import { contentfulDraftMode } from "@/lib/contentful-draft-mode";
-import { homepageSectionAnchors } from "@/lib/home-sections";
+import { homepageNavigation, homepageSectionAnchors } from "@/lib/home-sections";
 import { agendaDay } from "@/lib/agenda";
 import { homepageMetadata, restaurantGraph } from "@/lib/seo";
 
@@ -39,7 +39,7 @@ function Homepage({ home, announcement, today, draftMode = false, inspect, openE
   const { siteDetails } = home.fields;
   const metadata = homepageMetadata(home);
   const sections = homepageSectionAnchors(home);
-  const anchors = sections.flatMap((section) => section.columns ?? [section]).map(({ anchor }) => anchor).filter(Boolean);
+  const navigation = homepageNavigation(home, sections, today, draftMode);
 
   return (
     <>
@@ -72,7 +72,7 @@ function Homepage({ home, announcement, today, draftMode = false, inspect, openE
       </Head>
       <div className={`${mw.className} homepage`}>
         <Announcement entry={announcement} draftMode={draftMode} inspect={inspect} openEntry={openEntry} />
-        <Header site={siteDetails} inspect={inspect} anchors={anchors} />
+        <Header site={siteDetails} inspect={inspect} navigation={navigation} home={home} />
         <HomepageSections home={home} sections={sections} font={ac} today={today} draftMode={draftMode} inspect={inspect} />
 
         <footer>

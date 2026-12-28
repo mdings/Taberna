@@ -2,12 +2,7 @@ import { useEffect, useState } from "react";
 import Contact from "./contact";
 import ContentfulPicture from "./contentful-picture";
 
-const links = new Map([
-  ["about", "aboutLabel"], ["pictures", "galleryLabel"],
-  ["menu", "menuLabel"], ["jobs", "jobsLabel"],
-]);
-
-export default function Header({ site, inspect, anchors }) {
+export default function Header({ site, inspect, navigation, home }) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -23,13 +18,13 @@ export default function Header({ site, inspect, anchors }) {
     if (!target || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     setOpen(false);
-    target.scrollIntoView({ behavior: "smooth" });
+    target.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   }
 
   return (
     <header className="section__header" id="top" tabIndex={-1}>
       <ContentfulPicture asset={headerImage} alt="" className="section-background" priority quality={62} {...inspect?.(site, "headerImage")} />
-      <button
+      {navigation.length > 0 && <button
         className={`hamburger hamburger--spin${open ? " is-active" : ""}`}
         type="button"
         aria-label={mobileMenuLabel}
@@ -41,20 +36,17 @@ export default function Header({ site, inspect, anchors }) {
       >
         <span className="hamburger-box"><span className="hamburger-inner" /></span>
         <span className="hamburger-label">{mobileMenuLabel}</span>
-      </button>
+      </button>}
       <div className="container">
         <nav className="nav__main" id="main-navigation" aria-label="Hoofdnavigatie">
-          <ul>
-            {anchors.filter((id) => links.has(id)).map((id) => {
-              const field = links.get(id);
-              return (
-                <li key={id} data-navigation={id}>
-                  <a href={`#${id}`} onClick={(event) => goTo(event, id)} {...inspect?.(site, field)}>
-                    {site.fields[field]}
+          <ul {...inspect?.(home, "navigation")}>
+            {navigation.map(({ entry, id, label, secondary }) => (
+                <li key={entry.sys.id} className={secondary ? "nav__item--secondary" : undefined}>
+                  <a href={`#${id}`} onClick={(event) => goTo(event, id)} {...(!entry.sys.id.startsWith("legacy-") && inspect?.(entry, "label"))}>
+                    {label}
                   </a>
                 </li>
-              );
-            })}
+            ))}
           </ul>
         </nav>
         <div className="logo">

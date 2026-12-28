@@ -312,7 +312,7 @@ a[target="_blank"]::after {
     }
 
     li {
-        &[data-navigation="jobs"] {
+        &.nav__item--secondary {
             border-radius: 2px;
             border: 2px solid rgba(#fff, .3);
         }

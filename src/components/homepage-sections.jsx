@@ -40,7 +40,7 @@ export default function HomepageSections({ home, sections, font, today, draftMod
         );
       }
       case "photoGallery":
-        return <Gallery gallery={entry} id={id} label={site?.fields?.galleryLabel || entry.fields.title} inspect={inspect} />;
+        return <Gallery gallery={entry} id={id} label={entry.fields.title} inspect={inspect} />;
       case "restaurantMenu":
         return <Menu menu={entry} id={id} font={font} inspect={inspect} />;
       case "specialsSection":
