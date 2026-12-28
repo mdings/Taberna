@@ -1,7 +1,8 @@
 import { documentToReactComponents } from "@contentful/rich-text-react-renderer";
+import { renderRichTextWhitespace } from "@/lib/rich-text-whitespace";
 
 const richTextOptions = {
-  preserveWhitespace: true,
+  renderText: renderRichTextWhitespace,
   renderMark: {
     italic: (text) => <em>{text}</em>,
     bold: (text) => <strong>{text}</strong>,

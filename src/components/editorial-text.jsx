@@ -2,13 +2,14 @@ import { documentToReactComponents } from "@contentful/rich-text-react-renderer"
 import { contentfulPdfUrl } from "@/lib/contentful-assets";
 import { allowedEditorialLink, editorialEntryUrl } from "@/lib/editorial-content";
 import ContentfulPicture from "./contentful-picture";
+import { renderRichTextWhitespace } from "@/lib/rich-text-whitespace";
 
 function isPdfLink(uri) {
   return /\.pdf(?:$|[?#])/i.test(uri);
 }
 
 const options = {
-  preserveWhitespace: true,
+  renderText: renderRichTextWhitespace,
   renderMark: {
     bold: (text) => <strong>{text}</strong>,
     italic: (text) => <em>{text}</em>,

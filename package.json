@@ -11,7 +11,8 @@
     "start": "next start",
     "lint": "eslint src",
     "test:markdown": "node tests/markdown.mjs",
-    "test:seo": "node tests/seo.mjs"
+    "test:seo": "node tests/seo.mjs",
+    "test:rich-text": "node tests/rich-text.mjs"
   },
   "dependencies": {
     "@contentful/live-preview": "^4.10.28",
