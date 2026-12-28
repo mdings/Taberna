@@ -39,7 +39,7 @@ function Homepage({ home, announcement, today, draftMode = false, inspect, openE
   const { siteDetails } = home.fields;
   const metadata = homepageMetadata(home);
   const sections = homepageSectionAnchors(home);
-  const navigation = homepageNavigation(home, sections, today, draftMode);
+  const navigation = homepageNavigation(home, sections);
 
   return (
     <>

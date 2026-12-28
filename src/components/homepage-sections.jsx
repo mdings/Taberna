@@ -1,5 +1,4 @@
 import { Fragment } from "react";
-import { agendaEvents } from "@/lib/agenda";
 import Agenda from "./agenda";
 import Gallery from "./gallery";
 import Menu from "./menu";
@@ -31,11 +30,10 @@ export default function HomepageSections({ home, sections, font, today, draftMod
       case "agendaSection":
         return <Agenda section={entry} id={id} font={font} today={today} draftMode={draftMode} inspect={inspect} />;
       case "twoColumnSection": {
-        const visible = columns.filter((column) => column.type !== "agendaSection" || draftMode || agendaEvents(column.entry, today).length);
-        if (!visible.length) return null;
+        if (!columns.length) return null;
         return (
-          <div className={visible.length > 1 ? "homepage-columns" : undefined} id={id} {...inspect?.(entry, "columns")}>
-            {visible.map((column) => <Fragment key={column.id}>{renderSection(column)}</Fragment>)}
+          <div className={columns.length > 1 ? "homepage-columns" : undefined} id={id} {...inspect?.(entry, "columns")}>
+            {columns.map((column) => <Fragment key={column.id}>{renderSection(column)}</Fragment>)}
           </div>
         );
       }

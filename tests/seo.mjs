@@ -25,7 +25,15 @@ const { homepageMetadata, restaurantGraph } = await import("../src/lib/seo.js");
 const { homepageNavigation, homepageSectionAnchors } = await import("../src/lib/home-sections.js");
 const entry = (id, type, fields) => ({ sys: { id, type: "Entry", updatedAt: "2026-12-29T00:00:00Z", contentType: { sys: { id: type } }, space: { sys: { id: "space" } } }, metadata: { tags: [] }, fields });
 const section = entry("menu-id", "restaurantMenu", { title: "Menu", sections: [] });
-const home = entry("home", "homepage", { siteDetails: entry("site", "siteDetails", { title: "Taberna" }), sections: [section], navigation: [entry("nav", "navigationItem", { label: "Menu", section, appearance: "Secundair" })] });
+const agenda = entry("agenda-id", "agendaSection", { title: "Agenda" });
+const home = entry("home", "homepage", {
+  siteDetails: entry("site", "siteDetails", { title: "Taberna" }),
+  sections: [section, agenda],
+  navigation: [
+    entry("nav", "navigationItem", { label: "Menu", section, appearance: "Secundair" }),
+    entry("agenda-nav", "navigationItem", { label: "Agenda", section: agenda }),
+  ],
+});
 const original = structuredClone(home);
 const projected = productionContent(home);
 assert.deepEqual(home, original, "projection must not mutate preview data");
@@ -34,7 +42,10 @@ assert.equal(projected.sys.space, undefined);
 assert.equal(projected.sys.updatedAt, home.sys.updatedAt);
 assert.equal(projected.fields.navigation[0].fields.section.fields, undefined);
 assert.deepEqual(projected.fields.sections[0].fields, section.fields);
-assert.deepEqual(homepageNavigation(projected, homepageSectionAnchors(projected), "2026-12-29"), [{ entry: projected.fields.navigation[0], id: "menu", label: "Menu", secondary: true }]);
+assert.deepEqual(homepageNavigation(projected, homepageSectionAnchors(projected)), [
+  { entry: projected.fields.navigation[0], id: "menu", label: "Menu", secondary: true },
+  { entry: projected.fields.navigation[1], id: "agenda", label: "Agenda", secondary: false },
+]);
 const restaurant = restaurantGraph(projected, homepageMetadata(projected))["@graph"].find((node) => node["@type"] === "Restaurant");
 assert.equal(restaurant.menu, restaurant.hasMenu);
 assert.ok(restaurant.menu.endsWith("/#menu"));

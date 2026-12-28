@@ -24,7 +24,6 @@ function AgendaEvent({ event, day, today, draftMode, inspect }) {
 export default function Agenda({ section, id, font, today, draftMode, inspect }) {
   const { title, introduction } = section.fields;
   const events = agendaEvents(section, today, draftMode);
-  if (!draftMode && !events.length) return null;
 
   return (
     <section className="section__agenda" id={id}>
@@ -37,7 +36,7 @@ export default function Agenda({ section, id, font, today, draftMode, inspect })
           <ul className="agenda__events" {...inspect?.(section, "events")}>
             {events.map(({ event, day }) => <AgendaEvent key={event.sys.id} event={event} day={day} today={today} draftMode={draftMode} inspect={inspect} />)}
           </ul>
-        ) : (
+        ) : draftMode && (
           <p className="preview-bar" {...inspect?.(section, "events")}>Voeg evenementen toe aan de agenda.</p>
         )}
       </div>

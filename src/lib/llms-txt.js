@@ -364,9 +364,7 @@ export function buildLlmsTxt({ baseUrl, home, detailPages = [] }) {
     );
   }
 
-  const today = agendaDay();
   const homeTopics = homepageLeafSections(home)
-    .filter((entry) => sectionType(entry) !== "agendaSection" || agendaEvents(entry, today).length)
     .map((entry) => oneLine(entry.fields.title)).filter(Boolean);
 
   lines.push(
@@ -437,7 +435,6 @@ export function buildHomeMarkdown({ baseUrl, home }) {
         break;
       case "agendaSection": {
         const events = agendaEvents(section, today);
-        if (!events.length) break;
         lines.push("", `## ${oneLine(section.fields.title)}`, richTextToMarkdown(section.fields.introduction));
         for (const { event, day } of events) {
           const { title, time } = event.fields;

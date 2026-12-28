@@ -40,16 +40,18 @@ const home = entry("homepage", { sections: [entry("twoColumnSection", { columns:
     entry("menuItem", { title: "Frietjes erbij?", price: "4,-", description: "Bij de burger", isNote: true, extras: ["Met saus"] }),
   ] })] }),
   entry("textSection", { title: "Jobs", body: document({ nodeType: "embedded-asset-block", data: { target: image }, content: [] }) }),
-  entry("agendaSection", { title: "Old agenda", events: [entry("agendaEvent", { date: "2000-01-01", title: "Expired" })] }),
+  entry("agendaSection", { title: "Agenda", introduction: document(paragraph("Onze evenementen")), events: [entry("agendaEvent", { date: "2000-01-01", title: "Expired" })] }),
 ] })] });
 const detail = entry("detailPage", { title: "Detail", body: document(paragraph("Details")), document: pdf });
 const baseUrl = "https://www.tabernaweert.nl";
 const markdown = lib.buildHomeMarkdown({ baseUrl, home });
 for (const expected of ["Frietjes erbij? — 4,-", "Bij de burger", "Met saus", "![Team Taberna](https://images.ctfassets.net/test/team.jpg)"]) assert.ok(markdown.includes(expected), expected);
 assert.ok(!markdown.includes("Expired"));
+assert.ok(markdown.includes("## Agenda\n\nOnze evenementen"));
 assert.ok(lib.buildDetailMarkdown({ baseUrl, entry: detail, home }).includes("[Download het menu als PDF](https://assets.ctfassets.net/test/menu.pdf)"));
 const index = lib.buildLlmsTxt({ baseUrl, home, detailPages: [{ path: "/typisch-taberna", entry: detail }] });
 assert.ok(index.includes("[Detail (PDF)](https://assets.ctfassets.net/test/menu.pdf)"));
+assert.ok(index.includes("Menu, Jobs, Agenda"));
 assert.ok(!index.includes("laatst bijgewerkt"));
 assert.equal(lib.richTextToMarkdown(document({ nodeType: "hr", content: [] })), "---");
 assert.equal(lib.richTextToMarkdown(document({ nodeType: "unordered-list", content: [
